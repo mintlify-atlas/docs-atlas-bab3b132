@@ -1,7 +1,7 @@
 ---
-title: "Using songprint in Kotlin Multiplatform Projects"
+title: "Integrating songprint into a Kotlin Multiplatform Module"
 sidebarTitle: "Kotlin Multiplatform"
-description: "The songprint fingerprinting core is pure common Kotlin and works in any KMP target. Only RecognitionClient requires the JVM. Learn how to structure a cross-platform integration."
+description: "SignatureGenerator and Pcm are pure common Kotlin for any KMP target. Scope RecognitionClient to JVM source sets using an interface or expect/actual."
 ---
 
 `SignatureGenerator` and `Pcm` are written in pure common Kotlin — no `java.io`, no `java.nio`, no `java.util.zip`, and no platform-specific intrinsics. They can be included in any Kotlin Multiplatform shared module and will compile unchanged on any KMP target. `RecognitionClient`, on the other hand, uses `java.net.HttpURLConnection` and `java.util.Base64`, which means it is JVM-only. Understanding this split is the key to a clean KMP architecture with songprint.
@@ -145,7 +145,8 @@ actual suspend fun postSignature(signature: ByteArray, numSamples: Int): String?
 // iosMain/RecognitionApi.ios.kt (stub — provide your own HTTP implementation)
 actual suspend fun postSignature(signature: ByteArray, numSamples: Int): String? {
     // Use Ktor, NSURLSession, or another iOS-compatible HTTP client here.
-    TODO("Implement HTTP transport for iOS")
+    // Return the raw JSON response body, or null on failure.
+    return null
 }
 ```
 

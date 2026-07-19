@@ -1,7 +1,7 @@
 ---
-title: "The Shazam Signature Binary Format"
+title: "Shazam-Compatible Signature Binary Format — songprint"
 sidebarTitle: "Signature Format"
-description: "How songprint encodes spectral peaks into the Shazam-compatible binary signature format: the 48-byte header, band sections, delta encoding, and CRC32 checksum."
+description: "How songprint encodes spectral peaks into the binary format Shazam clients send: 48-byte header, frequency band sections, delta encoding, and CRC32."
 ---
 
 A songprint signature is a compact binary representation of a constellation map of spectral peaks. It's the same format Shazam clients generate and send to the discovery endpoint — a few KB for 12 seconds of audio. Understanding the layout is useful when debugging signatures, building custom decoders, or verifying byte-level compatibility with other Shazam-compatible tools.
@@ -60,13 +60,13 @@ Each band section has the following layout:
 
 ## Peak encoding
 
-Within each band section, peaks are sorted by FFT frame number and encoded sequentially. Each peak occupies 5 or 9 bytes depending on the delta to the previous peak.
+Within each band section, peaks are sorted by FFT frame number and encoded sequentially. Each peak occupies 5 or 10 bytes depending on the delta to the previous peak.
 
 **Delta encoding of frame numbers:**
 
 - Compute the delta between this peak's FFT frame number and the previous peak's frame number in the same band (first peak uses `0` as the prior value).
 - If `delta < 255`: write a single byte containing the delta.
-- If `delta >= 255`: write an escape byte `0xFF`, then write the **absolute** FFT frame number as a little-endian `uint32` (5 bytes total for the frame number portion). Then write the delta byte `peak.fftPassNumber - prevFftPass` as usual.
+- If `delta >= 255`: write an escape byte `0xFF`, then write the **absolute** FFT frame number as a little-endian `uint32` (5 bytes for the escape sequence), then reset `prevFftPass` to `peak.fftPassNumber` and fall through to the normal delta byte — which is now always `0x00` (1 byte).
 
 **After the frame delta**, write two little-endian `uint16` fields:
 

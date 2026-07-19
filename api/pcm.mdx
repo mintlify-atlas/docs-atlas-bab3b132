@@ -1,7 +1,7 @@
 ---
-title: "Pcm — PCM Audio Conversion Utilities"
+title: "Pcm — PCM Decoding and Resampling Utility Object"
 sidebarTitle: "Pcm"
-description: "Full API reference for the Pcm object: decode 16-bit PCM byte arrays and resample any sample rate or channel count to 16kHz mono for use with SignatureGenerator."
+description: "API reference for the Pcm singleton: decode little-endian PCM bytes and resample multi-channel audio to 16kHz mono for SignatureGenerator."
 ---
 
 `Pcm` is a Kotlin `object` (singleton) providing two utility functions for converting raw PCM audio into the 16kHz mono `ShortArray` format required by `SignatureGenerator`. It handles the two most common preparation steps: decoding raw little-endian PCM bytes into samples, and downmixing and resampling from arbitrary formats to 16kHz mono. It is pure common Kotlin — no platform-specific APIs, no external dependencies.
@@ -99,7 +99,7 @@ val mono16k = Pcm.resampleToMono16k(samples, sampleRate = 44100, channels = 2)
 val signature = SignatureGenerator().generateSignature(mono16k)
 ```
 
-Aim for 10–12 seconds of audio in `pcmBytes` (~10–12 MB at 44.1kHz stereo 16-bit) to give the generator enough peaks for a reliable match.
+Provide at least a few seconds of audio in `pcmBytes`; `SignatureGenerator` processes up to `MAX_TIME_SECONDS` (3.1 s) of audio before stopping peak collection.
 
 <Note>
 The resampler uses **linear interpolation**. It is fast and produces results that are entirely appropriate for audio recognition workloads. It is not a studio-grade resampler — do not use it where high-fidelity audio reconstruction matters.

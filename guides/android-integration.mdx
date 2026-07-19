@@ -1,7 +1,7 @@
 ---
-title: "Integrating songprint in an Android App"
+title: "Adding Real-Time Song Recognition to Your Android App"
 sidebarTitle: "Android Integration"
-description: "Add real-time song identification to your Android app using AudioRecord, songprint's PCM utilities, and RecognitionClient — with a complete coroutine-based example."
+description: "Add real-time song identification to your Android app using AudioRecord and songprint's PCM utilities with a complete coroutine-based example."
 ---
 
 songprint was built for Android and is battle-tested in [RadioShake](https://play.google.com/store/apps/details?id=com.radioshake), a live-radio app that identifies songs as they stream in real time. This guide walks through a complete integration: recording audio, converting it to the format `SignatureGenerator` expects, generating the fingerprint, and posting it to the discovery endpoint — all wired together with Kotlin coroutines.

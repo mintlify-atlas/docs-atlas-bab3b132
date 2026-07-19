@@ -1,5 +1,5 @@
 ---
-title: "Identifying Songs with RecognitionClient"
+title: "Song Recognition with songprint and RecognitionClient"
 sidebarTitle: "Recognition"
 description: "Send a songprint signature to the public Shazam discovery endpoint and parse the JSON response to retrieve track title, artist, cover art, and more."
 ---
@@ -65,12 +65,7 @@ if (json != null) {
 
 ## Null returns
 
-`recognise` returns `null` in two situations:
-
-- The HTTP response code is anything other than 200 (network error, rate-limiting, endpoint change, etc.).
-- The endpoint returned 200 but the `matches` array is empty — meaning no song was identified. In this case `json` will be a valid JSON string and your own code should inspect `matches.length()` to distinguish a clean no-match from a transport failure.
-
-Note: in the current implementation a 200 response with an empty `matches` array still returns the full JSON string (not `null`). Only non-200 HTTP responses produce `null`.
+`recognise` returns `null` only when the HTTP response code is anything other than 200 — for example a network error, rate-limiting, or an endpoint change. A 200 response with an empty `matches` array still returns the full JSON string, not `null`. Your code should inspect `matches.length()` to distinguish a clean no-match from a transport failure.
 
 ## Constructor options
 

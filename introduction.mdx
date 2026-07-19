@@ -1,7 +1,7 @@
 ---
-title: "songprint: Pure-Kotlin Audio Fingerprinting"
+title: "songprint: Pure-Kotlin Audio Fingerprinting Library"
 sidebarTitle: "Introduction"
-description: "songprint is a pure-Kotlin library that generates Shazam-compatible audio fingerprints from raw PCM audio with no API key, native code, or runtime dependencies."
+description: "Pure-Kotlin library that generates Shazam-compatible audio fingerprints from raw PCM — no API key, no native code, no runtime dependencies."
 ---
 
 songprint is a pure-Kotlin library that generates Shazam-compatible binary audio signatures from raw PCM input. Feed it roughly 12 seconds of audio and it produces the same compact constellation-map signature a Shazam client would send to the discovery endpoint — letting you identify songs without an API key, without any native code, and without pulling in a single runtime dependency. It was built for and battle-tested in [RadioShake](https://play.google.com/store/apps/details?id=com.radioshake), a live-radio app for Android that identifies tracks as they stream, and its core module is written in pure common Kotlin so it slots naturally into a Kotlin Multiplatform shared module.

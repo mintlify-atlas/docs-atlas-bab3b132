@@ -1,7 +1,7 @@
 ---
-title: "The Audio Fingerprinting Algorithm"
+title: "Audio Fingerprinting Algorithm — How songprint Works"
 sidebarTitle: "Algorithm"
-description: "How songprint transforms 16kHz PCM audio into a sparse constellation map of spectral peaks through windowed FFT, peak spreading, and parabolic bin interpolation."
+description: "How songprint turns 16kHz PCM into a sparse peak constellation: windowed FFT, peak spreading, parabolic bin interpolation, and four-band frequency buckets."
 ---
 
 songprint's fingerprinting pipeline converts raw PCM audio into a sparse set of spectral peaks that remain robust to noise, EQ changes, and lossy codecs. This is why the same algorithm identifies songs on live radio streams. The five-step pipeline — spectrogram, peak spreading, peak recognition, frequency banding, and binary encoding — runs in pure Kotlin with no native code or JVM-specific dependencies.
@@ -142,6 +142,7 @@ These constants from `SignatureGenerator.companion` govern the entire pipeline. 
 | `FFT_OUTPUT_SIZE` | `1025` | Magnitude bins per frame (`FFT_SIZE / 2 + 1`) |
 | `MAX_TIME_SECONDS` | `3.1` | Soft upper bound on audio processed (seconds) |
 | `MAX_PEAKS` | `255` | Maximum total peaks across all bands |
+| `RING_SIZE` | `256` | Depth of the FFT and spread output ring buffers (frames) |
 
 ```kotlin
 companion object {
@@ -151,6 +152,7 @@ companion object {
     const val FFT_OUTPUT_SIZE   = FFT_SIZE / 2 + 1   // 1025
     const val MAX_TIME_SECONDS  = 3.1
     const val MAX_PEAKS         = 255
+    // RING_SIZE = 256 — depth of the FFT and spread ring buffers (private constant)
 }
 ```
 

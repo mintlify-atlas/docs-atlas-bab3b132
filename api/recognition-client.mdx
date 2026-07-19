@@ -48,7 +48,7 @@ POSTs the supplied binary signature to the discovery endpoint and returns the ra
   The number of 16kHz mono samples the signature was generated from — i.e. `mono16k.size`. Used to compute the `samplems` field in the request body, which tells the endpoint how much audio was analysed.
 </ParamField>
 
-**Returns** `String?` — the raw JSON response body when the server responds with HTTP 200. Returns `null` on any non-200 status code or network error (connection timeout, read timeout, etc.).
+**Returns** `String?` — the raw JSON response body when the server responds with HTTP 200. Returns `null` on any non-200 status code. Network errors (connection timeout, read timeout, DNS failure, etc.) propagate as thrown `IOException` exceptions — they are **not** silently converted to `null`.
 
 ### Request body structure
 
@@ -127,7 +127,8 @@ if (json != null) {
     // Parse with your preferred JSON library, e.g. kotlinx.serialization or Gson
     println(json)
 } else {
-    println("No match or network error")
+    // null means a non-200 HTTP response; a no-match is a 200 with an empty `matches` array
+    println("HTTP error — non-200 response")
 }
 ```
 

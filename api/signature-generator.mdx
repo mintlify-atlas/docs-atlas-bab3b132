@@ -39,10 +39,10 @@ fun generateSignature(monoSamples16k: ShortArray): ByteArray
 Processes the supplied PCM samples and returns a binary Shazam-compatible signature.
 
 <ParamField path="monoSamples16k" type="ShortArray" required>
-  16kHz mono 16-bit PCM samples. Use `Pcm.resampleToMono16k` to convert from other sample rates or channel counts. Aim for 10–12 seconds of audio (~160,000–192,000 samples) for the most reliable match results. Shorter inputs work but may reduce match accuracy.
+  16kHz mono 16-bit PCM samples. Use `Pcm.resampleToMono16k` to convert from other sample rates or channel counts. The generator processes up to `MAX_TIME_SECONDS` (3.1 s) of audio and stops early once `MAX_PEAKS` peaks have been collected; samples beyond that point are ignored. Provide at least a few seconds of audio for the most reliable results.
 </ParamField>
 
-**Returns** `ByteArray` — the binary signature ready to pass to `RecognitionClient.recognise`. For 12 seconds of audio this is typically a few kilobytes.
+**Returns** `ByteArray` — the binary signature ready to pass to `RecognitionClient.recognise`. A typical signature is a few kilobytes in size.
 
 Processing stops early if both conditions are met: the elapsed audio time reaches `MAX_TIME_SECONDS` **and** the total collected peak count reaches `MAX_PEAKS`. Samples beyond that point are ignored.
 
