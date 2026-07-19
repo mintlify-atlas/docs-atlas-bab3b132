@@ -1,0 +1,78 @@
+{
+  "projectType": "sdk-library",
+  "projectName": "songprint",
+  "projectDescription": "Pure-Kotlin audio fingerprinting library that generates Shazam-compatible binary signatures from PCM audio — no API key, no native code, no dependencies.",
+  "theme": "luma",
+  "primaryColor": "#16d3e4",
+  "lightColor": "#efac7e",
+  "darkColor": "#36c4a9",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/pcm-preparation",
+              "guides/recognition",
+              "guides/android-integration",
+              "guides/kotlin-multiplatform"
+            ]
+          },
+          {
+            "group": "How It Works",
+            "pages": [
+              "concepts/signature-format",
+              "concepts/algorithm"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Classes",
+            "pages": [
+              "api/signature-generator",
+              "api/recognition-client",
+              "api/pcm"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Pure-Kotlin implementation — no native code, no JNI, no Java standard library I/O classes",
+    "Shazam-compatible binary signature format (reverse-engineered from SongRec)",
+    "Built-in PCM utilities: byte decoding, multi-channel to mono, arbitrary sample-rate resampling",
+    "Thin HTTP client for the public Shazam discovery endpoint",
+    "Zero runtime dependencies",
+    "Deterministic, reusable SignatureGenerator instances",
+    "Kotlin Multiplatform-ready core (pure common Kotlin)",
+    "Available via JitPack with a single Gradle dependency"
+  ],
+  "publicApiSurface": [
+    "SignatureGenerator.generateSignature(monoSamples16k: ShortArray): ByteArray",
+    "SignatureGenerator.SAMPLE_RATE: Int (16000)",
+    "SignatureGenerator.FFT_SIZE: Int (2048)",
+    "SignatureGenerator.HOP_SIZE: Int (128)",
+    "SignatureGenerator.MAX_TIME_SECONDS: Double (3.1)",
+    "SignatureGenerator.MAX_PEAKS: Int (255)",
+    "SignatureGenerator.Peak(fftPassNumber, peakMagnitude, correctedFrequencyBin)",
+    "RecognitionClient(endpoint, connectTimeoutMs, readTimeoutMs)",
+    "RecognitionClient.recognise(signature: ByteArray, numSamples: Int): String?",
+    "RecognitionClient.DEFAULT_ENDPOINT: String",
+    "Pcm.bytesToShorts(pcm: ByteArray): ShortArray",
+    "Pcm.resampleToMono16k(samples: ShortArray, sampleRate: Int, channels: Int): ShortArray"
+  ]
+}

@@ -1,0 +1,57 @@
+---
+title: "songprint: Pure-Kotlin Audio Fingerprinting"
+sidebarTitle: "Introduction"
+description: "songprint is a pure-Kotlin library that generates Shazam-compatible audio fingerprints from raw PCM audio with no API key, native code, or runtime dependencies."
+---
+
+songprint is a pure-Kotlin library that generates Shazam-compatible binary audio signatures from raw PCM input. Feed it roughly 12 seconds of audio and it produces the same compact constellation-map signature a Shazam client would send to the discovery endpoint — letting you identify songs without an API key, without any native code, and without pulling in a single runtime dependency. It was built for and battle-tested in [RadioShake](https://play.google.com/store/apps/details?id=com.radioshake), a live-radio app for Android that identifies tracks as they stream, and its core module is written in pure common Kotlin so it slots naturally into a Kotlin Multiplatform shared module.
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="bolt" href="/quickstart">
+    Install songprint and identify your first song in under 5 minutes.
+  </Card>
+  <Card title="PCM Preparation" icon="waveform" href="/guides/pcm-preparation">
+    Convert any audio format into the 16 kHz mono PCM the generator expects.
+  </Card>
+  <Card title="Recognition" icon="magnifying-glass" href="/guides/recognition">
+    Send a signature to the Shazam endpoint and parse the JSON response.
+  </Card>
+  <Card title="Algorithm" icon="microchip" href="/concepts/algorithm">
+    Deep-dive into the spectrogram, peak-spreading, and binary encoding pipeline.
+  </Card>
+</CardGroup>
+
+## Key Features
+
+<CardGroup cols={2}>
+  <Card title="Pure Kotlin Core" icon="kotlin">
+    No JNI, no native shared libraries, no platform-specific glue. The entire fingerprinting pipeline is implemented in common Kotlin.
+  </Card>
+  <Card title="Zero Runtime Dependencies" icon="box">
+    The library has no runtime dependencies beyond the Kotlin standard library. There is nothing extra to manage in your dependency graph.
+  </Card>
+  <Card title="Shazam-Compatible Binary Format" icon="fingerprint">
+    Produces the exact binary signature format Shazam clients send, including the `0xcafe2580` magic header, delta-encoded peak data, and an embedded CRC32.
+  </Card>
+  <Card title="Built-in PCM Conversion Utilities" icon="arrows-left-right">
+    `Pcm.bytesToShorts` decodes raw 16-bit LE PCM bytes, and `Pcm.resampleToMono16k` converts any sample rate and channel count to 16 kHz mono using channel averaging and linear-interpolation resampling.
+  </Card>
+  <Card title="KMP-Compatible Core" icon="layer-group">
+    The signature-generation core uses no `java.io`, `java.nio`, or `java.util.zip`. It compiles unchanged on any Kotlin Multiplatform target, making it suitable for shared KMP modules.
+  </Card>
+  <Card title="Deterministic, Reusable SignatureGenerator" icon="rotate">
+    `generateSignature` resets all internal state on every call, so a single `SignatureGenerator` instance can be reused across multiple audio clips without creating a new object each time.
+  </Card>
+</CardGroup>
+
+## Caveats
+
+**Unofficial endpoint** — `RecognitionClient` posts to an undocumented Shazam discovery endpoint that has been stable for years and is used by projects like SongRec, but it is not an official API. It can change or disappear without notice. Treat it as unsuitable for high-volume or load-bearing commercial use, and be respectful with request rates.
+
+**`SignatureGenerator` is not thread-safe** — each instance maintains internal ring buffers and mutable state. Do not share a `SignatureGenerator` across threads. Instances are cheap to construct, so the recommended pattern is one instance per thread (or per coroutine that needs to stay on a single thread).
+
+**Trademark disclaimer** — "Shazam" is a trademark of Apple Inc. songprint is not affiliated with or endorsed by Apple; the name is used solely to describe format compatibility.
+
+## Licence
+
+songprint is released under the [MIT licence](https://opensource.org/licenses/MIT).

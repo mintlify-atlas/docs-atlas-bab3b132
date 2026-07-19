@@ -1,0 +1,110 @@
+---
+title: "Pcm — PCM Audio Conversion Utilities"
+sidebarTitle: "Pcm"
+description: "Full API reference for the Pcm object: decode 16-bit PCM byte arrays and resample any sample rate or channel count to 16kHz mono for use with SignatureGenerator."
+---
+
+`Pcm` is a Kotlin `object` (singleton) providing two utility functions for converting raw PCM audio into the 16kHz mono `ShortArray` format required by `SignatureGenerator`. It handles the two most common preparation steps: decoding raw little-endian PCM bytes into samples, and downmixing and resampling from arbitrary formats to 16kHz mono. It is pure common Kotlin — no platform-specific APIs, no external dependencies.
+
+## Object declaration
+
+```kotlin
+object Pcm
+```
+
+## Functions
+
+### `bytesToShorts`
+
+```kotlin
+fun bytesToShorts(pcm: ByteArray): ShortArray
+```
+
+Decodes a raw 16-bit little-endian PCM byte array into an array of signed 16-bit samples.
+
+<ParamField path="pcm" type="ByteArray" required>
+  Raw 16-bit little-endian PCM bytes, as produced by most audio APIs (Android `AudioRecord`, WAV file data chunks, etc.). Must contain an even number of bytes; the last byte is silently ignored if the length is odd.
+</ParamField>
+
+**Returns** `ShortArray` — the decoded PCM samples. The output length is `pcm.size / 2`. Each pair of consecutive bytes `[i*2, i*2+1]` is interpreted as a little-endian signed 16-bit integer: `(pcm[i*2] & 0xFF) | (pcm[i*2+1] << 8)`.
+
+```kotlin
+import io.github.hitenpatel.songprint.Pcm
+
+// Bytes captured from AudioRecord or read from a WAV data chunk
+val pcmBytes: ByteArray = audioRecord.readRawBytes()
+
+val samples: ShortArray = Pcm.bytesToShorts(pcmBytes)
+// samples.size == pcmBytes.size / 2
+```
+
+---
+
+### `resampleToMono16k`
+
+```kotlin
+fun resampleToMono16k(samples: ShortArray, sampleRate: Int, channels: Int): ShortArray
+```
+
+Converts interleaved multi-channel PCM at any sample rate to 16kHz mono using channel averaging and linear-interpolation resampling.
+
+<ParamField path="samples" type="ShortArray" required>
+  Interleaved multi-channel PCM samples at the original sample rate. For stereo (`channels = 2`) the layout is `[L0, R0, L1, R1, ...]`; for mono (`channels = 1`) the layout is a plain sample sequence. The array length must be a multiple of `channels`.
+</ParamField>
+
+<ParamField path="sampleRate" type="Int" required>
+  Original sample rate in Hz (e.g. `44100`, `48000`, `22050`). The function resamples from this rate to `SignatureGenerator.SAMPLE_RATE` (16000 Hz).
+</ParamField>
+
+<ParamField path="channels" type="Int" required>
+  Number of interleaved channels (e.g. `1` for mono, `2` for stereo). All channels are averaged together to produce the mono signal before resampling.
+</ParamField>
+
+**Returns** `ShortArray` — resampled 16kHz mono PCM samples. If `sampleRate` is already `16000` **and** `channels` is `1`, the input `ShortArray` is returned unchanged with no allocation.
+
+The function performs two steps in order:
+1. **Channel averaging** — if `channels >= 2`, pairs of interleaved frames are averaged into a single mono sample per frame.
+2. **Linear-interpolation resampling** — the mono signal is resampled to 16kHz. For each output sample, a source position is computed as `outputIndex / ratio`; the fractional part is used to linearly interpolate between the two surrounding input samples.
+
+```kotlin
+import io.github.hitenpatel.songprint.Pcm
+
+val samples = Pcm.bytesToShorts(pcmBytes)
+
+// From 44.1kHz stereo to 16kHz mono
+val mono16k = Pcm.resampleToMono16k(samples, sampleRate = 44100, channels = 2)
+
+// From 48kHz mono to 16kHz mono
+val mono16kFrom48 = Pcm.resampleToMono16k(samples48, sampleRate = 48000, channels = 1)
+
+// Already 16kHz mono — returns input ShortArray unchanged, no allocation
+val unchanged = Pcm.resampleToMono16k(mono16kSamples, sampleRate = 16000, channels = 1)
+```
+
+## Typical usage pattern
+
+The two functions chain naturally into the preparation step before fingerprinting:
+
+```kotlin
+import io.github.hitenpatel.songprint.Pcm
+import io.github.hitenpatel.songprint.SignatureGenerator
+
+// Step 1: decode raw bytes from your audio source
+val samples = Pcm.bytesToShorts(pcmBytes)
+
+// Step 2: downsample and downmix to 16kHz mono
+val mono16k = Pcm.resampleToMono16k(samples, sampleRate = 44100, channels = 2)
+
+// Step 3: generate the fingerprint
+val signature = SignatureGenerator().generateSignature(mono16k)
+```
+
+Aim for 10–12 seconds of audio in `pcmBytes` (~10–12 MB at 44.1kHz stereo 16-bit) to give the generator enough peaks for a reliable match.
+
+<Note>
+The resampler uses **linear interpolation**. It is fast and produces results that are entirely appropriate for audio recognition workloads. It is not a studio-grade resampler — do not use it where high-fidelity audio reconstruction matters.
+</Note>
+
+<Tip>
+`Pcm` uses only the common Kotlin standard library — there are no JVM, Android, or native-specific imports. It compiles and runs on any Kotlin Multiplatform target, including `jvm`, `android`, `iosArm64`, `js`, and `wasmJs`.
+</Tip>
